@@ -139,7 +139,7 @@
     const s = data.summary;
     const cards = [
       { label: 'TOTAL LOTS', value: nf0.format(s.totalLots), unit: 'Lots', foot: 'จำนวนล็อตการผลิต', cls: '' },
-      { label: 'PANEL IN', value: nf0.format(s.panelIn), unit: 'Pcs', foot: 'แผง واردกระบวนการ', cls: '' },
+      { label: 'PANEL IN', value: nf0.format(s.panelIn), unit: 'Pcs', foot: 'แผงเข้ากระบวนการ', cls: '' },
       { label: 'PANEL OUT', value: nf0.format(s.panelOut), unit: 'Pcs', foot: 'แผงผ่านกระบวนการ', cls: 'green' },
       { label: 'PANEL NG', value: nf0.format(s.panelNG), unit: 'Pcs', foot: 'แผงเสีย', cls: s.panelNG > 0 ? 'red' : 'green' },
       { label: 'YIELD %', value: nf2.format(s.panelYield), unit: '%', foot: 'Panel Out ÷ Panel In', cls: s.panelYield >= 99 ? 'green' : (s.panelYield >= 95 ? 'amber' : 'red') },
