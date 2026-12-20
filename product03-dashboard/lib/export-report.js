@@ -10,6 +10,7 @@
  */
 
 const ExcelJS = require('exceljs');
+const JSZip = require('jszip');
 const { execFileSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
@@ -186,6 +187,28 @@ function addFilterCell(ws, cellAddr, labelAddr, label, listRef, value) {
   };
 }
 
+// Workbook names used by the four filter dropdowns. Each name is a dynamic
+// OFFSET over the hidden _lists sheet, so the ImportData macro only has to
+// rewrite the list values and the dropdowns follow the new data size.
+const DYNAMIC_NAMES = [
+  ['pv_month', 'OFFSET(_lists!$A$2,0,0,COUNTA(_lists!$A:$A)-1,1)'],
+  ['pv_day', 'OFFSET(_lists!$B$2,0,0,COUNTA(_lists!$B:$B)-1,1)'],
+  ['pv_shift', 'OFFSET(_lists!$C$2,0,0,COUNTA(_lists!$C:$C)-1,1)'],
+  ['pv_model', 'OFFSET(_lists!$D$2,0,0,COUNTA(_lists!$D:$D)-1,1)'],
+];
+
+async function addDynamicNames(buf) {
+  const zip = await JSZip.loadAsync(buf);
+  let xml = await zip.file('xl/workbook.xml').async('string');
+  const block = '<definedNames>' + DYNAMIC_NAMES
+    .map(([n, f]) => `<definedName name="${n}">${f}</definedName>`).join('') + '</definedNames>';
+  if (/<definedNames\s*\/>/.test(xml)) xml = xml.replace(/<definedNames\s*\/>/, block);
+  else if (/<definedNames>[\s\S]*?<\/definedNames>/.test(xml)) xml = xml.replace(/<definedNames>[\s\S]*?<\/definedNames>/, block);
+  else xml = xml.replace('<calcPr', block + '<calcPr');
+  zip.file('xl/workbook.xml', xml);
+  return zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
+}
+
 async function buildReport({ rows, allRows, sum, analytics, filterText }) {
   const base = allRows && allRows.length ? allRows : rows;
   const wb = new ExcelJS.Workbook();
@@ -224,6 +247,11 @@ async function buildReport({ rows, allRows, sum, analytics, filterText }) {
   putList(2, 'Day', ['All', ...days]);
   putList(3, 'Shift', ['All', ...shifts]);
   putList(4, 'Model', ['All', ...baseModels]);
+  // Section titles (column J) are read by the ImportData macro when it rebuilds the summary.
+  wsLists.getCell(1, 10).value = 'สรุปตามวันที่ (By Date)';
+  wsLists.getCell(2, 10).value = 'Top 10 Models by Panel Out';
+  wsLists.getCell(3, 10).value = 'สรุปตามกะ (Shift)';
+  wsLists.getCell(4, 10).value = 'สรุปตาม Model';
   // model names (col F) + ranking score (col G) for the dynamic Top 10 table
   const modelMetaAll = new Map();
   for (const r of base) {
@@ -246,10 +274,10 @@ async function buildReport({ rows, allRows, sum, analytics, filterText }) {
 
   // --- Selectable filter bar (row 3) ---
   // B3 = Month, D3 = Day, F3 = Shift, H3 = Model. Helper formulas read these cells.
-  addFilterCell(ws, 'B3', 'A3', 'Month', listRange(1, months.length + 2), 'All');
-  addFilterCell(ws, 'D3', 'C3', 'Day', listRange(2, days.length + 2), 'All');
-  addFilterCell(ws, 'F3', 'E3', 'Shift', listRange(3, shifts.length + 2), 'All');
-  addFilterCell(ws, 'H3', 'G3', 'Model', listRange(4, baseModels.length + 2), 'All');
+  addFilterCell(ws, 'B3', 'A3', 'Month', 'pv_month', 'All');
+  addFilterCell(ws, 'D3', 'C3', 'Day', 'pv_day', 'All');
+  addFilterCell(ws, 'F3', 'E3', 'Shift', 'pv_shift', 'All');
+  addFilterCell(ws, 'H3', 'G3', 'Model', 'pv_model', 'All');
   ws.getRow(3).height = 24;
 
   // --- Note / timestamp bar (row 4) ---
@@ -548,6 +576,7 @@ async function buildReport({ rows, allRows, sum, analytics, filterText }) {
   // Write workbook and inject native charts on the summary sheet
   // =====================================================================
   let buf = Buffer.from(await wb.xlsx.writeBuffer());
+  buf = await addDynamicNames(buf);
   if (charts.length) {
     try {
       buf = await injectCharts(buf, { sheetPath: 'xl/worksheets/sheet1.xml', charts });
