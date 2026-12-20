@@ -220,6 +220,11 @@ function buildAnalytics(rows) {
 app.use(express.json());
 app.use(express.static(PUBLIC_DIR));
 
+app.get('/api/health', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({ ok: true, rows: dataset.rows.length, loadedAt: dataset.loadedAt });
+});
+
 // Server-sent events: the dashboard listens here and refreshes when the data changes
 app.get('/api/stream', (req, res) => {
   res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
