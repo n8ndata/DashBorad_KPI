@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PRODUCT03 PRODUCTION DASHBOARD</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">P3</div>
+        <div>
+          <h1>PRODUCT03 PRODUCTION DASHBOARD</h1>
+          <p class="subtitle">แดชบอร์ดการผลิตแบบเรียลไทม์ · เลือก Month / Day / Shift / Model เพื่อกรองข้อมูล</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="datasetStatus" class="status-chip">กำลังโหลด...</span>
+        <button id="btnRefresh" class="btn btn-ghost" type="button" title="โหลดข้อมูลล่าสุด">⟳ อัปเดตข้อมูล</button>
+        <button id="btnExport" class="btn btn-ghost" type="button">ดาวน์โหลดรายงาน Excel</button>
+      </div>
+    </header>
+
+    <div id="viewDashboard">
+    <section class="filters card" aria-label="ตัวกรองข้อมูล">
+      <div class="filter-group">
+        <label for="fMonth">Month :</label>
+        <select id="fMonth"><option value="All">All</option></select>
+      </div>
+      <div class="filter-group">
+        <label for="fDay">Day :</label>
+        <select id="fDay"><option value="All">All</option></select>
+      </div>
+      <div class="filter-group">
+        <label for="fShift">Shift :</label>
+        <select id="fShift"><option value="All">All</option></select>
+      </div>
+      <div class="filter-group">
+        <label for="fModel">Model :</label>
+        <select id="fModel"><option value="All">All</option></select>
+      </div>
+      <button id="btnReset" class="btn btn-link" type="button">ล้างตัวกรอง</button>
+      <span class="filter-hint">เลือก All ในแต่ละช่องเพื่อแสดงทั้งหมด</span>
+    </section>
+
+    <section class="kpis" id="kpiGrid" aria-label="ตัวชี้วัดหลัก"></section>
+
+    <section class="charts-grid">
+      <div class="card chart-card">
+        <div class="card-head">
+          <h2>Panel In / Out / NG by Date</h2>
+          <span class="card-sub">จำนวน Panel แยกตามวันที่</span>
+        </div>
+        <div class="chart-box"><canvas id="chartByDate"></canvas></div>
+      </div>
+      <div class="card chart-card">
+        <div class="card-head">
+          <h2>CostM2 Out / Sheet Out by Date</h2>
+          <span class="card-sub">ต้นทุนต่อตารางเมตร และจำนวน Sheet</span>
+        </div>
+        <div class="chart-box"><canvas id="chartCostSheet"></canvas></div>
+      </div>
+      <div class="card chart-card">
+        <div class="card-head">
+          <h2>Top 10 Models by Panel Out</h2>
+          <span class="card-sub">10 โมเดลที่ผลิตมากที่สุด (ตามตัวกรอง)</span>
+        </div>
+        <div class="chart-box"><canvas id="chartTopModels"></canvas></div>
+      </div>
+      <div class="card chart-card">
+        <div class="card-head">
+          <h2>Panel Out by Shift</h2>
+          <span class="card-sub">สัดส่วนผลผลิตแยกตามกะ</span>
+        </div>
+        <div class="chart-box"><canvas id="chartShift"></canvas></div>
+      </div>
+      <div class="card chart-card wide" id="ngCard">
+        <div class="card-head">
+          <h2>NG Causes</h2>
+          <span class="card-sub">สาเหตุของเสียจากคอลัมน์ NG1–NG24</span>
+        </div>
+        <div class="chart-box"><canvas id="chartNG"></canvas></div>
+      </div>
+    </section>
+
+    <section class="card table-card">
+      <div class="card-head">
+        <div>
+          <h2>สรุปตาม Model</h2>
+          <span class="card-sub">รวมยอดตาม Model ภายใต้ตัวกรองปัจจุบัน</span>
+        </div>
+        <span class="pill" id="modelCount">0 Models</span>
+      </div>
+      <div class="table-wrap">
+        <table id="modelTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Model</th>
+              <th>Part No</th>
+              <th class="num">Lots</th>
+              <th class="num">Panel-In</th>
+              <th class="num">Panel-Out</th>
+              <th class="num">Panel-NG</th>
+              <th class="num">Yield %</th>
+              <th class="num">NG Rate %</th>
+              <th class="num">Sheet-Out</th>
+              <th class="num">CostM2-Out</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+          <tfoot></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <section class="card table-card">
+      <div class="card-head">
+        <div>
+          <h2>รายการผลิต (Lot Data)</h2>
+          <span class="card-sub" id="rowCount">0 รายการ</span>
+        </div>
+        <div class="table-tools">
+          <input id="tSearch" type="search" placeholder="ค้นหา Lot / Model / Part No ..." autocomplete="off" />
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="dataTable">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Shift</th>
+              <th>Start–End</th>
+              <th>Lot No</th>
+              <th>Model</th>
+              <th>Part No</th>
+              <th class="num">Class</th>
+              <th class="num">Layer</th>
+              <th>Process</th>
+              <th class="num">Panel In</th>
+              <th class="num">Panel Out</th>
+              <th class="num">Panel NG</th>
+              <th class="num">Sheet Out</th>
+              <th class="num">CostM2 Out</th>
+              <th class="num">Time (m)</th>
+              <th class="num">Wait (h)</th>
+              <th>Tool</th>
+              <th class="num">Yield %</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <button id="btnPrev" class="btn btn-ghost" type="button">‹ ก่อนหน้า</button>
+        <span id="pageInfo">หน้า 1 / 1</span>
+        <button id="btnNext" class="btn btn-ghost" type="button">ถัดไป ›</button>
+      </div>
+    </section>
+    </div>
+
+
+    <footer class="footer">
+      ข้อมูลจากชุดข้อมูล PRODUCT03 · ตัวเลขทั้งหมดคำนวณใหม่ตามตัวกรองแบบทันที · โฮสต์บน GitHub Pages (เว็บสถิต)
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
