@@ -1,0 +1,10 @@
+node_modules/
+.env
+.env.*
+!.env.example
+storage/files/
+reports/
+product03-dashboard.zip
+.cloud-attachments/
+__pycache__/
+*.pyc
