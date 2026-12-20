@@ -11,6 +11,10 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MIGRATIONS_DIR = path.join(ROOT, 'db', 'migrations');
 
 async function main() {
+  if (!process.env.DATABASE_URL) {
+    console.log('DATABASE_URL is not set; skipping migrations.');
+    return;
+  }
   const pool = getPool();
   try {
     await pool.query(`
