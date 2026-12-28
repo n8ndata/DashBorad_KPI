@@ -129,9 +129,10 @@ create policy "products_select" on public.products
   using (public.my_role() in ('admin', 'keeper', 'staff'));
 
 drop policy if exists "products_insert_admin" on public.products;
-create policy "products_insert_admin" on public.products
+drop policy if exists "products_insert_keeper" on public.products;
+create policy "products_insert_keeper" on public.products
   for insert to authenticated
-  with check (public.my_role() = 'admin');
+  with check (public.my_role() in ('admin', 'keeper'));
 
 drop policy if exists "products_update_admin" on public.products;
 create policy "products_update_admin" on public.products

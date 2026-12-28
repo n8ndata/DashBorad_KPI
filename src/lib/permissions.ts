@@ -4,7 +4,8 @@ import type { Role } from './types'
 export type Capability =
   | 'dashboard.view'
   | 'product.view'
-  | 'product.manage' // เพิ่ม/แก้/ลบสินค้า
+  | 'product.create' // เพิ่มรายการสินค้าใหม่
+  | 'product.manage' // แก้ไข/ลบ/นำเข้าสินค้า
   | 'transaction.create' // รับเข้า/เบิกออก
   | 'transaction.view'
   | 'user.manage'
@@ -21,8 +22,8 @@ const MATRIX: Record<Role, Capability[]> = {
     'user.manage',
     'kpi.view',
   ],
-  // 2) ผู้ดูแลคลัง: รับเข้า/เบิกออกได้ แต่ไม่จัดการสินค้าและไม่ดู/เปลี่ยนผู้ใช้
-  keeper: ['dashboard.view', 'product.view', 'transaction.create', 'transaction.view'],
+  // 2) ผู้ดูแลคลัง: เพิ่มสินค้าใหม่และรับเข้า/เบิกออกได้ แต่แก้ไข/ลบ/นำเข้าและจัดการผู้ใช้ไม่ได้
+  keeper: ['dashboard.view', 'product.view', 'product.create', 'transaction.create', 'transaction.view'],
   // 3) พนักงาน: ดูได้อย่างเดียว
   staff: ['dashboard.view', 'product.view', 'transaction.view'],
   pending: [],

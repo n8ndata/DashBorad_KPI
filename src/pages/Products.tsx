@@ -29,6 +29,7 @@ type ProductForm = typeof emptyForm
 
 export default function Products({ role }: Props) {
   const isAdmin = can(role, 'product.manage')
+  const canCreateProduct = can(role, 'product.create')
   const canTx = can(role, 'transaction.create')
   const [products, setProducts] = useState<Product[]>([])
   const [loading, setLoading] = useState(true)
@@ -139,9 +140,25 @@ export default function Products({ role }: Props) {
       note: form.note.trim(),
     }
 
-    let result
+    let result: { error: { code?: string; message: string } | null } = { error: null }
     if (editing === 'new') {
-      result = await supabase.from('products').insert(payload)
+      // Create the product at zero stock first, then record opening stock through the audited transaction RPC.
+      const openingQty = payload.quantity
+      const { data: created, error: insertError } = await supabase
+        .from('products')
+        .insert({ ...payload, quantity: 0 })
+        .select('id')
+        .single()
+      result = { error: insertError }
+      if (!insertError && openingQty > 0) {
+        const { error: openingError } = await supabase.rpc('record_transaction', {
+          p_product_id: created.id,
+          p_tx_type: 'IN',
+          p_qty: openingQty,
+          p_note: 'ยอดยกมาตอนเพิ่มสินค้า',
+        })
+        result = { error: openingError }
+      }
     } else if (editing) {
       result = await supabase.from('products').update({ ...payload, updated_at: new Date().toISOString() }).eq('id', editing.id)
     } else {
@@ -209,7 +226,7 @@ export default function Products({ role }: Props) {
               📥 นำเข้าจากไฟล์
             </button>
           )}
-          {isAdmin && (
+          {canCreateProduct && (
             <button className="btn btn-primary" onClick={openNew}>
               + เพิ่มสินค้า
             </button>
