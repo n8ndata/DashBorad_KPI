@@ -63,10 +63,14 @@ export async function listAdminUsers(): Promise<AdminResult<AuthUser[]>> {
 
 export async function updateAdminUser(
   id: string,
-  patch: { email?: string; password?: string },
+  patch: { email?: string; password?: string; role?: 'admin' | 'keeper' | 'staff' | 'pending' },
 ): Promise<AdminResult<AuthUser>> {
   if (patch.password) {
     const { error } = await invokeAdmin({ action: 'update_password', id, password: patch.password })
+    if (error) return { data: {} as AuthUser, error }
+  }
+  if (patch.role) {
+    const { error } = await invokeAdmin({ action: 'update_role', id, role: patch.role })
     if (error) return { data: {} as AuthUser, error }
   }
   return { data: {} as AuthUser, error: '' }

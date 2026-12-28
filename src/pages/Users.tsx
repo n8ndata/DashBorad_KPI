@@ -180,13 +180,15 @@ export default function Users({ currentUserId }: Props) {
     setError('')
     setInfo('')
     setSavingRole(true)
-    const { error: roleError } = await supabase
-      .from('profiles')
-      .update({ role: selectedRole })
-      .eq('user_id', roleFor.id)
+    if (!directAdminApi) {
+      setSavingRole(false)
+      setError('เปลี่ยนสิทธิ์ไม่ได้: ต้องเชื่อมต่อ Supabase Edge Function `admin-users` เวอร์ชันที่รองรับ update_role ก่อน กรุณาติดต่อผู้ดูแลระบบ')
+      return
+    }
+    const { error: roleError } = await updateAdminUser(roleFor.id, { role: selectedRole })
     setSavingRole(false)
     if (roleError) {
-      setError('อนุมัติ/เปลี่ยนสิทธิ์ไม่สำเร็จ: ' + roleError.message)
+      setError('อนุมัติ/เปลี่ยนสิทธิ์ไม่สำเร็จ: ' + roleError)
       return
     }
     const target = roleFor

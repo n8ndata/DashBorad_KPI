@@ -21,9 +21,10 @@ function json(body: unknown, status = 200) {
 }
 
 interface AdminActionRequest {
-  action: 'list' | 'update_password' | 'delete_user'
+  action: 'list' | 'update_password' | 'update_role' | 'delete_user'
   id?: string
   password?: string
+  role?: 'admin' | 'keeper' | 'staff' | 'pending'
 }
 
 Deno.serve(async (req) => {
@@ -102,6 +103,41 @@ Deno.serve(async (req) => {
         }
 
         return json({ data: merged })
+      }
+
+      case 'update_role': {
+        const { id, role } = body
+        const allowedRoles = ['admin', 'keeper', 'staff', 'pending']
+        if (!id || !role || !allowedRoles.includes(role)) {
+          return json({ error: 'id and a valid role are required' }, 400)
+        }
+        if (id === user.id && role !== 'admin') {
+          return json({ error: 'cannot remove your own admin privileges' }, 400)
+        }
+
+        const { data: target, error: targetError } = await supabaseAdmin
+          .from('profiles')
+          .select('user_id, role')
+          .eq('user_id', id)
+          .maybeSingle()
+        if (targetError) return json({ error: 'load target profile failed: ' + targetError.message }, 500)
+        if (!target) return json({ error: 'target profile not found' }, 404)
+
+        if (target.role === 'admin' && role !== 'admin') {
+          const { count, error: countError } = await supabaseAdmin
+            .from('profiles')
+            .select('user_id', { count: 'exact', head: true })
+            .eq('role', 'admin')
+          if (countError) return json({ error: 'check admin count failed: ' + countError.message }, 500)
+          if ((count ?? 0) <= 1) return json({ error: 'cannot demote the last administrator' }, 409)
+        }
+
+        const { error: updateError } = await supabaseAdmin
+          .from('profiles')
+          .update({ role })
+          .eq('user_id', id)
+        if (updateError) return json({ error: 'update role failed: ' + updateError.message }, 500)
+        return json({ success: true, id, role })
       }
 
       case 'update_password': {
