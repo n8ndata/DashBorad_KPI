@@ -122,7 +122,7 @@ create policy "profiles_delete_admin" on public.profiles
   for delete to authenticated
   using (public.my_role() = 'admin');
 
--- products: admin และ staff ที่อนุมัติแล้วดูได้, แก้ไขได้เฉพาะ admin
+-- products: ผู้ใช้ที่อนุมัติแล้วดูได้; admin/keeper เพิ่ม แก้ไข ลบสินค้าได้
 drop policy if exists "products_select" on public.products;
 create policy "products_select" on public.products
   for select to authenticated
@@ -135,15 +135,17 @@ create policy "products_insert_keeper" on public.products
   with check (public.my_role() in ('admin', 'keeper'));
 
 drop policy if exists "products_update_admin" on public.products;
-create policy "products_update_admin" on public.products
+drop policy if exists "products_update_keeper" on public.products;
+create policy "products_update_keeper" on public.products
   for update to authenticated
-  using (public.my_role() = 'admin')
-  with check (public.my_role() = 'admin');
+  using (public.my_role() in ('admin', 'keeper'))
+  with check (public.my_role() in ('admin', 'keeper'));
 
 drop policy if exists "products_delete_admin" on public.products;
-create policy "products_delete_admin" on public.products
+drop policy if exists "products_delete_keeper" on public.products;
+create policy "products_delete_keeper" on public.products
   for delete to authenticated
-  using (public.my_role() = 'admin');
+  using (public.my_role() in ('admin', 'keeper'));
 
 -- transactions: ดูได้ทั้ง admin และ staff, เพิ่มได้ผ่านฟังก์ชัน record_transaction เท่านั้น
 drop policy if exists "transactions_select" on public.transactions;
@@ -174,12 +176,12 @@ declare
   v_staff text;
   v_tx public.transactions;
 begin
-  -- พนักงานดูได้อย่างเดียว: รับเข้า/เบิกออกทำได้เฉพาะผู้ดูแลระบบและผู้ดูแลคลัง
-  if v_role not in ('admin', 'keeper') then
-    raise exception 'ไม่มีสิทธิ์ทำรายการ (เฉพาะผู้ดูแลคลัง)';
-  end if;
+  -- Admin/keeper รับเข้าและเบิกออกได้; staff ทำได้เฉพาะเบิกออก
   if p_tx_type not in ('IN', 'OUT') then
     raise exception 'ประเภทรายการไม่ถูกต้อง';
+  end if;
+  if v_role not in ('admin', 'keeper') and not (v_role = 'staff' and p_tx_type = 'OUT') then
+    raise exception 'ไม่มีสิทธิ์ทำรายการนี้';
   end if;
   if p_qty is null or p_qty <= 0 then
     raise exception 'จำนวนต้องมากกว่า 0';

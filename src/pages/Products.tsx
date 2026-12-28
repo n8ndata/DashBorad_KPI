@@ -28,9 +28,10 @@ const emptyForm = {
 type ProductForm = typeof emptyForm
 
 export default function Products({ role }: Props) {
-  const isAdmin = can(role, 'product.manage')
-  const canCreateProduct = can(role, 'product.create')
+  const canManageProducts = can(role, 'product.manage')
+  const canCreateProduct = can(role, 'product.create') || canManageProducts
   const canTx = can(role, 'transaction.create')
+  const canWithdraw = canTx || can(role, 'transaction.withdraw')
   const [products, setProducts] = useState<Product[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -221,7 +222,7 @@ export default function Products({ role }: Props) {
           <button className="btn" onClick={load}>
             รีเฟรช
           </button>
-          {isAdmin && (
+          {canManageProducts && (
             <button className="btn" onClick={() => setImportOpen(true)}>
               📥 นำเข้าจากไฟล์
             </button>
@@ -301,16 +302,16 @@ export default function Products({ role }: Props) {
                       <td>
                         <div className="row-actions" style={{ flexWrap: 'nowrap' }}>
                           {canTx && (
-                            <>
-                              <button className="btn btn-sm btn-in" onClick={() => openTx(p, 'IN')}>
-                                รับเข้า
-                              </button>
-                              <button className="btn btn-sm btn-out" onClick={() => openTx(p, 'OUT')}>
-                                เบิกออก
-                              </button>
-                            </>
+                            <button className="btn btn-sm btn-in" onClick={() => openTx(p, 'IN')}>
+                              รับเข้า
+                            </button>
                           )}
-                          {isAdmin && (
+                          {canWithdraw && (
+                            <button className="btn btn-sm btn-out" onClick={() => openTx(p, 'OUT')}>
+                              เบิกออก
+                            </button>
+                          )}
+                          {canManageProducts && (
                             <>
                               <button className="btn btn-sm" onClick={() => openEdit(p)}>
                                 แก้ไข
