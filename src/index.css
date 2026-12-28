@@ -1829,3 +1829,11 @@ table tbody tr:hover{background:#f6f9ff}table thead th{background:#f3f6fb;color:
 @media(max-width:380px){.stat-grid{grid-template-columns:1fr}.stat-modern{min-height:105px}}
 
 .kpi-good{border-color:#a7f3d0;background:linear-gradient(145deg,#fff,#ecfdf5)}.kpi-good strong{color:#047857}.kpi-warn{border-color:#fcd34d;background:linear-gradient(145deg,#fff,#fffbeb)}.kpi-warn strong{color:#b45309}.kpi-danger{border-color:#fda4af;background:linear-gradient(145deg,#fff,#fff1f2)}.kpi-danger strong{color:#be123c}
+
+/* V4: independent horizontal scrolling for stock value share table */
+.report-grid > .panel{min-width:0;max-width:100%}
+.category-share-table-wrap{display:block;width:100%;max-width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.category-share-table-wrap table{width:max-content;min-width:680px;table-layout:auto}
+.category-share-table-wrap th,.category-share-table-wrap td{white-space:nowrap}
+.category-share-table-wrap::-webkit-scrollbar{height:9px}
+.category-share-table-wrap::-webkit-scrollbar-thumb{background:#94a3b8;border-radius:8px}

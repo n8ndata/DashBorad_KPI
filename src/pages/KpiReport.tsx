@@ -535,7 +535,7 @@ export default function KpiReport() {
           {categories.length === 0 ? (
             <p className="muted">ยังไม่มีข้อมูลสินค้า</p>
           ) : (
-            <div className="table-wrap">
+            <div className="table-wrap category-share-table-wrap">
               <table>
                 <thead>
                   <tr>
