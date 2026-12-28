@@ -275,7 +275,7 @@ export default function Products({ role }: Props) {
                       <td className="spec" title={p.specification}>
                         {p.specification}
                       </td>
-                      <td>{p.location}</td>
+                      <td className="long-cell" title={p.location}>{p.location}</td>
                       <td className={`num ${critical ? 'stock-critical' : low ? 'stock-low' : 'stock-good'}`}>{formatNumber(Number(p.quantity))}</td>
                       <td className="num">{formatNumber(Number(p.min_stock))}</td>
                       <td>{p.unit}</td>

@@ -1781,6 +1781,13 @@ tfoot{background:#f8fafc;font-weight:700}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 
 
+/* Long text and cell content: allow independent scrolling without stretching the whole table/page */
+.table-wrap{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.table-wrap table{min-width:max-content}
+.table-wrap td,.table-wrap th{max-width:260px}
+.table-wrap td.spec,.table-wrap td.note-cell,.table-wrap td.long-cell{max-width:220px;white-space:normal;overflow-wrap:anywhere;word-break:break-word;max-height:76px;overflow-y:auto;overflow-x:hidden;vertical-align:top;scrollbar-width:thin;scrollbar-color:#94a3b8 #f1f5f9}
+.table-wrap td.spec::-webkit-scrollbar,.table-wrap td.note-cell::-webkit-scrollbar,.table-wrap td.long-cell::-webkit-scrollbar{width:6px;height:6px}
+.table-wrap td.spec::-webkit-scrollbar-thumb,.table-wrap td.note-cell::-webkit-scrollbar-thumb,.table-wrap td.long-cell::-webkit-scrollbar-thumb{background:#94a3b8;border-radius:6px}
 /* V3 visual refresh: semantic colors, modern iconography, and stock-risk clarity */
 :root{--brand:#2563eb;--brand-dark:#1d4ed8;--in:#059669;--out:#ea580c;--danger:#dc2626;--bg:#f4f7fb;--panel:#fff;--ink:#172033;--muted:#64748b;--line:#e2e8f0;--radius:14px}
 .brand-mark{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:linear-gradient(135deg,#2563eb,#1d4ed8);box-shadow:0 5px 14px rgba(37,99,235,.22);border-radius:12px;padding:8px 12px;font-size:.9rem}

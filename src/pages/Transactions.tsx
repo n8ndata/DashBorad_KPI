@@ -107,7 +107,7 @@ export default function Transactions() {
                     <td className="num">{formatNumber(Number(r.qty_after))}</td>
                     <td className="num">{formatMoney(Number(r.total_value))}</td>
                     <td>{r.staff}</td>
-                    <td>{r.note}</td>
+                    <td className="note-cell" title={r.note ?? ''}>{r.note}</td>
                   </tr>
                 ))}
                 {filtered.length === 0 && (
