@@ -263,7 +263,7 @@ export default function Products({ role }: Props) {
               </thead>
               <tbody>
                 {pageRows.map((p) => {
-                  const low = Number(p.quantity) <= Number(p.min_stock)
+                  const qty = Number(p.quantity); const min = Number(p.min_stock); const low = qty <= min; const critical = qty < min
                   return (
                     <tr key={p.id}>
                       <td className="mono">{p.code}</td>
@@ -276,11 +276,11 @@ export default function Products({ role }: Props) {
                         {p.specification}
                       </td>
                       <td>{p.location}</td>
-                      <td className={low ? 'num danger' : 'num'}>{formatNumber(Number(p.quantity))}</td>
+                      <td className={`num ${critical ? 'stock-critical' : low ? 'stock-low' : 'stock-good'}`}>{formatNumber(Number(p.quantity))}</td>
                       <td className="num">{formatNumber(Number(p.min_stock))}</td>
                       <td>{p.unit}</td>
                       <td className="num">{formatMoney(Number(p.unit_price))}</td>
-                      <td className="num">{formatMoney(Number(p.quantity) * Number(p.unit_price))}</td>
+                      <td className="num value-high">{formatMoney(Number(p.quantity) * Number(p.unit_price))}</td>
                       <td>
                         <div className="row-actions" style={{ flexWrap: 'nowrap' }}>
                           {canTx && (

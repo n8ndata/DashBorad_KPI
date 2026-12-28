@@ -1,18 +1,11 @@
 {
   "name": "ระบบคลังพัสดุโรงงาน",
-  "short_name": "ระบบสต็อก",
+  "short_name": "Stock System",
   "description": "ระบบคลังพัสดุโรงงาน: รับเข้า เบิกออก และดูสต็อก",
   "lang": "th",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f4f6f8",
-  "theme_color": "#0f6e5c",
-  "icons": [
-    {
-      "src": "./icon-512.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
-  ]
+  "background_color": "#f4f7fb",
+  "theme_color": "#2563eb",
+  "icons": [{"src":"./icon-512.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
 }

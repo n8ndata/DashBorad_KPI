@@ -1779,3 +1779,46 @@ tfoot{background:#f8fafc;font-weight:700}
  .btn{padding:7px 10px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+
+/* V3 visual refresh: semantic colors, modern iconography, and stock-risk clarity */
+:root{--brand:#2563eb;--brand-dark:#1d4ed8;--in:#059669;--out:#ea580c;--danger:#dc2626;--bg:#f4f7fb;--panel:#fff;--ink:#172033;--muted:#64748b;--line:#e2e8f0;--radius:14px}
+.brand-mark{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:linear-gradient(135deg,#2563eb,#1d4ed8);box-shadow:0 5px 14px rgba(37,99,235,.22);border-radius:12px;padding:8px 12px;font-size:.9rem}
+.brand-mark svg,.btn svg,.nav-icon svg,.section-head h3 svg,.stat-icon svg{display:block;flex-shrink:0}
+.brand-mark span{letter-spacing:.8px}
+.topbar{background:linear-gradient(115deg,#1e40af,#2563eb 65%,#0ea5e9);box-shadow:0 4px 18px rgba(30,64,175,.15)}
+.sidebar{border-right-color:#e5eaf2;background:#fbfcff}
+.nav-group-title{color:#8290a5;font-size:.7rem;letter-spacing:1px}
+.nav-item{padding:10px 12px;border-radius:10px;color:#475569;transition:background .18s,color .18s,transform .18s}
+.nav-item:hover{background:#edf4ff;color:#1d4ed8;transform:translateX(2px)}
+.nav-item.active{background:linear-gradient(90deg,#e8f0ff,#f0f6ff);color:#1d4ed8;box-shadow:inset 3px 0 #2563eb;font-weight:700}
+.nav-item.active .nav-icon{color:#2563eb}
+.panel,.card,.stat{border-color:#e4eaf3;box-shadow:0 5px 18px rgba(30,50,80,.035)}
+.panel{border-radius:14px;padding:20px}
+.section-head h3{display:flex;align-items:center;gap:9px}
+.section-head h3 svg{color:#3b82f6}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;transition:transform .15s,box-shadow .15s,background .15s}
+.btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 5px 12px rgba(30,64,175,.08)}
+.btn-primary{background:linear-gradient(135deg,#2563eb,#1d4ed8);border-color:#2563eb;box-shadow:0 3px 8px rgba(37,99,235,.16)}
+.btn-in{background:#e8fbf3;border-color:#a7f3d0;color:#047857;font-weight:600}
+.btn-out{background:#fff1e8;border-color:#fed7aa;color:#c2410c;font-weight:600}
+.btn-danger{background:#fff1f2;color:#be123c;border-color:#fecdd3}
+.stat-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.stat-modern{position:relative;min-height:136px;padding:18px 18px 16px 66px;border-radius:15px;overflow:hidden;gap:5px;background:linear-gradient(150deg,#fff 70%,var(--tone-bg))}
+.stat-modern:before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--tone)}
+.stat-icon{position:absolute;left:17px;top:19px;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--tone-bg);color:var(--tone)}
+.stat-modern .stat-label{font-weight:600;color:#526177;font-size:.86rem}
+.stat-modern strong{font-size:1.45rem;line-height:1.35;color:var(--tone);overflow-wrap:anywhere}
+.stat-note{font-size:.76rem;color:#8290a5}
+.tone-blue{--tone:#2563eb;--tone-bg:#eff6ff;border-color:#dbeafe}.tone-green{--tone:#059669;--tone-bg:#ecfdf5;border-color:#d1fae5}.tone-violet{--tone:#7c3aed;--tone-bg:#f5f3ff;border-color:#ede9fe}.tone-red{--tone:#dc2626;--tone-bg:#fff1f2;border-color:#fecdd3}.tone-slate{--tone:#475569;--tone-bg:#f1f5f9;border-color:#e2e8f0}.tone-teal{--tone:#0f766e;--tone-bg:#f0fdfa;border-color:#ccfbf1}
+.dashboard-heading{align-items:flex-start}.eyebrow{font-size:.72rem;font-weight:800;letter-spacing:1.6px;color:#3b82f6;margin-bottom:3px}.dashboard-heading h2{font-size:1.55rem}.dashboard-heading .muted{margin:5px 0 0}
+.status-legend{display:flex;gap:12px 20px;flex-wrap:wrap;padding:11px 15px;background:#fff;border:1px solid #e5eaf2;border-radius:11px;font-size:.78rem;color:#64748b}.status-legend span{display:inline-flex;align-items:center;gap:7px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor}.dot-green{color:#10b981}.dot-amber{color:#f59e0b}.dot-red{color:#ef4444}.dot-blue{color:#3b82f6}
+.stock-good{color:#047857;font-weight:700}.stock-low{color:#b45309;font-weight:800}.stock-critical,.danger{color:#dc2626!important;font-weight:800}.value-high{color:#6d28d9;font-weight:700}.in{color:#059669!important;font-weight:700}.out{color:#ea580c!important;font-weight:700}
+.stock-status{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;font-size:.74rem;font-weight:700;white-space:nowrap}.status-low{background:#fff7ed;color:#b45309}.status-low .dot{background:#f59e0b}.status-critical{background:#fff1f2;color:#be123c}.status-critical .dot{background:#ef4444}
+.badge-info{background:#eff6ff;color:#1d4ed8}.badge-danger{background:#fff1f2;color:#be123c;border:1px solid #fecdd3}.risk-panel{border-top:3px solid #f59e0b}.empty-state{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;padding:28px;color:#059669;text-align:center}.empty-state p{font-weight:700;color:#047857;margin:4px 0}.empty-state span{font-size:.82rem;color:#64748b}
+.loading-panel{display:flex;align-items:center;gap:10px;color:#64748b}.spin{animation:spin 1s linear infinite;color:#2563eb}@keyframes spin{to{transform:rotate(360deg)}}
+table tbody tr:hover{background:#f6f9ff}table thead th{background:#f3f6fb;color:#526177;font-weight:700}table tfoot td{background:#edf4ff;color:#1e40af;font-weight:800}
+@media(max-width:640px){.stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat-modern{min-height:125px;padding:15px 12px 12px 51px}.stat-icon{left:10px;top:15px;width:32px;height:32px}.stat-modern strong{font-size:1.12rem}.stat-modern .stat-label{font-size:.76rem}.stat-note{font-size:.68rem}.panel{padding:13px}.status-legend{gap:8px 12px}.dashboard-heading h2{font-size:1.3rem}}
+@media(max-width:380px){.stat-grid{grid-template-columns:1fr}.stat-modern{min-height:105px}}
+
+.kpi-good{border-color:#a7f3d0;background:linear-gradient(145deg,#fff,#ecfdf5)}.kpi-good strong{color:#047857}.kpi-warn{border-color:#fcd34d;background:linear-gradient(145deg,#fff,#fffbeb)}.kpi-warn strong{color:#b45309}.kpi-danger{border-color:#fda4af;background:linear-gradient(145deg,#fff,#fff1f2)}.kpi-danger strong{color:#be123c}

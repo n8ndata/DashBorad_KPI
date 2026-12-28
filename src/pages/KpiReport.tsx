@@ -447,12 +447,14 @@ export default function KpiReport() {
         <KpiCard
           label="อัตราหมุนเวียนสต็อก"
           value={kpi.turnover === null ? '—' : `${kpi.turnover.toFixed(2)} เท่า`}
-          note="มูลค่าเบิกออก ÷ มูลค่าสต็อกรวม"
+          note="มูลค่าเบิกออก ÷ มูลค่าสต็อกรวม · ต่ำมากควรตรวจสอบ"
+          tone={kpi.turnover === null ? undefined : kpi.turnover < 0.1 ? 'warn' : 'good'}
         />
         <KpiCard
           label="วันคงคลัง (Days of Inventory)"
           value={kpi.daysOfInventory === null ? '—' : `${formatNumber(kpi.daysOfInventory, 1)} วัน`}
-          note="สต็อกรวม ÷ เบิกออกเฉลี่ยต่อวัน"
+          note="ต่ำกว่า 15 วัน = เสี่ยง · มากกว่า 60 วัน = สต็อกสูง"
+          tone={kpi.daysOfInventory === null ? undefined : kpi.daysOfInventory < 15 ? 'danger' : kpi.daysOfInventory > 60 ? 'warn' : 'good'}
         />
         <KpiCard
           label="รายการสต็อกต่ำกว่าขั้นต่ำ"
@@ -463,7 +465,8 @@ export default function KpiReport() {
         <KpiCard
           label="สัดส่วนเบิกออกต่อรับเข้า"
           value={kpi.outToInPct === null ? '—' : `${formatNumber(kpi.outToInPct, 1)}%`}
-          note={`รายการเคลื่อนไหวทั้งหมด ${formatNumber(kpi.txCount)} รายการ`}
+          note={`มากกว่า 100% = เบิกออกสูงกว่ารับเข้า · ${formatNumber(kpi.txCount)} รายการ`}
+          tone={kpi.outToInPct === null ? undefined : kpi.outToInPct > 100 ? 'warn' : 'good'}
         />
       </div>
 
